@@ -419,15 +419,28 @@
     
     <!-- Top HUD Bar -->
     <header class="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-2 flex flex-wrap items-center justify-between gap-3">
-      <!-- Live Telemetry Status -->
-      <div class="interactive flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/[0.04] backdrop-blur-md border border-white/10">
-        <span class="relative flex h-2 w-2">
-          <span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style="background-color: var(--accent-primary);"></span>
-          <span class="relative inline-flex rounded-full h-2 w-2" style="background-color: var(--accent-primary);"></span>
-        </span>
-        <span class="font-mono text-[11px] sm:text-xs tracking-widest uppercase text-slate-300">
-          SYS.ONLINE // <span class="text-white font-semibold">@NEXTILE.AE</span>
-        </span>
+      <!-- Live Telemetry Status & Global View Counter -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="interactive flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/[0.04] backdrop-blur-md border border-white/10">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style="background-color: var(--accent-primary);"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2" style="background-color: var(--accent-primary);"></span>
+          </span>
+          <span class="font-mono text-[11px] sm:text-xs tracking-widest uppercase text-slate-300">
+            SYS.ONLINE // <span class="text-white font-semibold">@NEXTILE.AE</span>
+          </span>
+        </div>
+
+        <!-- Global Page View Counter Pill -->
+        <div title="Total Website Views" class="interactive flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.04] backdrop-blur-md border border-white/10">
+          <svg class="w-3.5 h-3.5" style="color: var(--accent-primary);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+          </svg>
+          <span class="font-mono text-[11px] sm:text-xs tracking-wider uppercase text-slate-300">
+            VIEWS: <span id="view-count" class="text-white font-bold tabular-nums">...</span>
+          </span>
+        </div>
       </div>
 
       <!-- Theme Switcher & 3D Controls -->
@@ -957,7 +970,7 @@
   </div>
 
   <!-- Placeholder Audio Element (Replace 'song.mp3' with your repository audio filename) -->
-  <audio id="bgAudio" src="pyro.mp3" loop preload="auto"></audio>
+  <audio id="bgAudio" src="./pyro.mp3" loop preload="auto"></audio>
 
   <!-- Three.js r187 Module & UI Interaction Logic -->
   <script type="module">
@@ -1468,12 +1481,17 @@
       bgAudio.play().then(() => {
         isPlaying = true;
         playStopBtn.textContent = 'Stop';
-      }).catch(() => {
-        // Fallback state if song.mp3 hasn't been added to the repo yet
+      }).catch((err) => {
+        // Show exact error in toast if pyro.mp3 isn't found or blocked
         isPlaying = false;
         playStopBtn.textContent = 'Play';
+        showToast(`Audio error: ${err.message || 'Check pyro.mp3 path'}`);
       });
     }
+
+    bgAudio.addEventListener('error', () => {
+      showToast('Could not load ./pyro.mp3 — check filename & folder');
+    });
 
     function stopAudio() {
       bgAudio.pause();
@@ -1536,6 +1554,71 @@
         muteBtn.classList.remove('muted');
       }
     });
+
+    // =========================================================================
+    // 9. GLOBAL LIVE VIEW COUNTER (Works on static GitHub Pages)
+    // =========================================================================
+    // 9. GLOBAL LIVE VIEW COUNTER (Multi-provider with automatic fallback)
+    // =========================================================================
+    async function initViewCounter() {
+      const countEl = document.getElementById('view-count');
+      if (!countEl) return;
+
+      const namespace = 'nextile-ae-portfolio-hub';
+      const key = 'total-views';
+
+      function animateNumber(target) {
+        const duration = 900;
+        const start = performance.now();
+        function step(now) {
+          const progress = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          countEl.textContent = Math.floor(target * eased).toLocaleString();
+          if (progress < 1) {
+            requestAnimationFrame(step);
+          } else {
+            countEl.textContent = target.toLocaleString();
+          }
+        }
+        requestAnimationFrame(step);
+      }
+
+      // Provider 1: CounterAPI
+      try {
+        const res1 = await fetch(`https://api.counterapi.dev/v1/${namespace}/${key}/up`);
+        if (res1.ok) {
+          const data1 = await res1.json();
+          if (typeof data1.count === 'number') {
+            animateNumber(data1.count);
+            return;
+          }
+        }
+      } catch (_) {}
+
+      // Provider 2: Abacus Backup Counter API
+      try {
+        const res2 = await fetch(`https://abacus.jasoncameron.dev/hit/${namespace}/${key}`);
+        if (res2.ok) {
+          const data2 = await res2.json();
+          if (typeof data2.value === 'number') {
+            animateNumber(data2.value);
+            return;
+          }
+        }
+      } catch (_) {}
+
+      // Provider 3: Local device fallback if adblockers/sandboxes block external APIs
+      try {
+        const localKey = 'nextile_local_views';
+        const current = parseInt(localStorage.getItem(localKey) || '0', 10) + 1;
+        localStorage.setItem(localKey, String(current));
+        animateNumber(current);
+      } catch (_) {
+        countEl.textContent = '1';
+      }
+    }
+
+    initViewCounter();
   </script>
 </body>
 </html>
