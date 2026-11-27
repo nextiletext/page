@@ -90,10 +90,173 @@
       position: relative;
       z-index: 10;
       pointer-events: none;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.7s ease 0.15s, transform 0.7s ease 0.15s;
+    }
+
+    .content-layer.visible {
+      opacity: 1;
+      transform: translateY(0);
     }
 
     .interactive {
       pointer-events: auto;
+    }
+
+    /* Click to Enter Overlay */
+    #entryOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 5, 8, 0.84);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 20px;
+      z-index: 999;
+      transition: opacity 0.55s ease, visibility 0.55s ease;
+    }
+
+    #entryOverlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .enter-btn {
+      position: relative;
+      background: linear-gradient(135deg, rgba(16, 18, 28, 0.92), rgba(10, 12, 20, 0.92));
+      color: #ffffff;
+      border: 1px solid rgba(var(--accent-rgb-1), 0.55);
+      border-radius: 20px;
+      padding: 20px 42px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow:
+        0 12px 40px rgba(0, 0, 0, 0.65),
+        0 0 30px rgba(var(--accent-rgb-1), 0.25);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  border-color 0.25s ease,
+                  box-shadow 0.25s ease;
+    }
+
+    .enter-btn:hover {
+      transform: scale(1.05);
+      border-color: var(--accent-primary);
+      box-shadow:
+        0 16px 50px rgba(0, 0, 0, 0.75),
+        0 0 42px rgba(var(--accent-rgb-1), 0.45);
+    }
+
+    .enter-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Floating Glassmorphic Audio Dock */
+    .audio-dock {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(12, 13, 20, 0.84);
+      backdrop-filter: blur(20px) saturate(150%);
+      -webkit-backdrop-filter: blur(20px) saturate(150%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 9999px;
+      padding: 8px 16px;
+      box-shadow:
+        0 10px 35px rgba(0, 0, 0, 0.7),
+        0 0 20px rgba(var(--accent-rgb-1), 0.16);
+      z-index: 100;
+      user-select: none;
+      transition: border-color 0.25s ease;
+    }
+
+    .audio-dock:hover {
+      border-color: rgba(var(--accent-rgb-1), 0.45);
+    }
+
+    .ctrl-btn {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--accent-primary);
+      border: 1px solid rgba(var(--accent-rgb-1), 0.35);
+      border-radius: 9999px;
+      padding: 6px 13px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(var(--accent-rgb-1), 0.2);
+      border-color: var(--accent-primary);
+      color: #ffffff;
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.95);
+    }
+
+    .ctrl-btn.muted {
+      color: #fb7185;
+      border-color: rgba(251, 113, 133, 0.45);
+      background: rgba(251, 113, 133, 0.14);
+    }
+
+    .ctrl-btn.muted:hover {
+      background: rgba(251, 113, 133, 0.25);
+      border-color: #fb7185;
+    }
+
+    input[type="range"].volume-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 90px;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 9999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].volume-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent-primary);
+      border: 2px solid #050508;
+      box-shadow: 0 0 10px rgba(var(--accent-rgb-1), 0.8);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"].volume-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    input[type="range"].volume-slider::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent-primary);
+      border: 2px solid #050508;
+      box-shadow: 0 0 10px rgba(var(--accent-rgb-1), 0.8);
+      cursor: pointer;
     }
 
     /* Metallic Chrome Gradient Text */
@@ -235,8 +398,16 @@
   <!-- Subtle Vignette & Scanline Overlay -->
   <div class="hud-overlay"></div>
 
+  <!-- Click to Enter Overlay -->
+  <div id="entryOverlay">
+    <div class="font-mono text-xs tracking-[0.26em] uppercase text-slate-400">
+      SYS.STANDBY // @NEXTILE.AE
+    </div>
+    <button id="enterBtn" class="enter-btn">Click to Enter</button>
+  </div>
+
   <!-- Copy Notification Toast -->
-  <div id="toast" class="fixed bottom-6 right-6 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+  <div id="toast" class="fixed bottom-20 right-6 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
     <div class="flex items-center gap-3 px-4 py-3 rounded-2xl bg-[#0b0d14]/90 backdrop-blur-xl border border-cyan-400/50 shadow-[0_0_30px_rgba(0,240,255,0.28)]">
       <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping"></span>
       <span id="toast-message" class="font-mono text-xs sm:text-sm text-white tracking-wide">Copied to clipboard!</span>
@@ -244,7 +415,7 @@
   </div>
 
   <!-- Main Interface Layer -->
-  <div class="content-layer min-h-screen flex flex-col justify-between">
+  <div id="mainContent" class="content-layer min-h-screen flex flex-col justify-between pb-24">
     
     <!-- Top HUD Bar -->
     <header class="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-2 flex flex-wrap items-center justify-between gap-3">
@@ -774,6 +945,20 @@
 
   </div>
 
+  <!-- Floating Glassmorphic Audio Control Dock -->
+  <div class="audio-dock">
+    <button id="playStopBtn" class="ctrl-btn">Stop</button>
+    <button id="muteBtn" class="ctrl-btn">Mute</button>
+    <div class="w-px h-4 bg-white/15"></div>
+    <div class="flex items-center gap-2">
+      <input type="range" id="volumeSlider" class="volume-slider" min="0" max="1" step="0.01" value="0.45">
+      <span id="volValue" class="font-mono text-xs font-semibold text-slate-300 min-w-[34px] text-right tabular-nums">45%</span>
+    </div>
+  </div>
+
+  <!-- Placeholder Audio Element (Replace 'song.mp3' with your repository audio filename) -->
+  <audio id="bgAudio" src="pyro.mp3" loop preload="auto"></audio>
+
   <!-- Three.js r187 Module & UI Interaction Logic -->
   <script type="module">
     import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js';
@@ -1257,6 +1442,99 @@
       card.addEventListener('mouseleave', () => {
         card.style.transform = '';
       });
+    });
+
+    // =========================================================================
+    // 8. CLICK TO ENTER + BRAZILIAN PHONK / FUNK WEB AUDIO SYNTHESIZER
+    // =========================================================================
+    // 8. CLICK TO ENTER + REPOSITORY AUDIO PLAYER ('song.mp3')
+    // =========================================================================
+    const bgAudio = document.getElementById('bgAudio');
+    let isPlaying = false;
+    let isMuted = false;
+    let savedVolume = 0.45;
+
+    const entryOverlay = document.getElementById('entryOverlay');
+    const enterBtn = document.getElementById('enterBtn');
+    const mainContent = document.getElementById('mainContent');
+    const playStopBtn = document.getElementById('playStopBtn');
+    const muteBtn = document.getElementById('muteBtn');
+    const volumeSlider = document.getElementById('volumeSlider');
+    const volValue = document.getElementById('volValue');
+
+    bgAudio.volume = savedVolume;
+
+    function startAudio() {
+      bgAudio.play().then(() => {
+        isPlaying = true;
+        playStopBtn.textContent = 'Stop';
+      }).catch(() => {
+        // Fallback state if song.mp3 hasn't been added to the repo yet
+        isPlaying = false;
+        playStopBtn.textContent = 'Play';
+      });
+    }
+
+    function stopAudio() {
+      bgAudio.pause();
+      isPlaying = false;
+      playStopBtn.textContent = 'Play';
+    }
+
+    // Click to Enter Handler
+    enterBtn.addEventListener('click', () => {
+      entryOverlay.classList.add('hidden');
+      mainContent.classList.add('visible');
+      startAudio();
+    });
+
+    // Play / Stop Toggle
+    playStopBtn.addEventListener('click', () => {
+      if (isPlaying) {
+        stopAudio();
+      } else {
+        startAudio();
+      }
+    });
+
+    // Mute / Unmute Toggle
+    muteBtn.addEventListener('click', () => {
+      isMuted = !isMuted;
+      bgAudio.muted = isMuted;
+
+      if (isMuted) {
+        savedVolume = parseFloat(volumeSlider.value) || 0.45;
+        volumeSlider.value = 0;
+        volValue.textContent = '0%';
+        muteBtn.textContent = 'Unmute';
+        muteBtn.classList.add('muted');
+      } else {
+        volumeSlider.value = savedVolume;
+        bgAudio.volume = savedVolume;
+        volValue.textContent = `${Math.round(savedVolume * 100)}%`;
+        muteBtn.textContent = 'Mute';
+        muteBtn.classList.remove('muted');
+      }
+    });
+
+    // Sliding Volume Control
+    volumeSlider.addEventListener('input', (e) => {
+      const val = parseFloat(e.target.value);
+      volValue.textContent = `${Math.round(val * 100)}%`;
+      bgAudio.volume = val;
+
+      if (val === 0) {
+        isMuted = true;
+        bgAudio.muted = true;
+        muteBtn.textContent = 'Unmute';
+        muteBtn.classList.add('muted');
+      } else {
+        isMuted = false;
+        bgAudio.muted = false;
+        savedVolume = val;
+        muteBtn.textContent = 'Mute';
+        muteBtn.classList.remove('muted');
+      }
     });
   </script>
 </body>
