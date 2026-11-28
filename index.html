@@ -1602,48 +1602,6 @@
       }
     });
 
-    // Mute / Unmute Toggle
-    muteBtn.addEventListener('click', () => {
-      isMuted = !isMuted;
-      bgAudio.muted = isMuted;
-
-      if (isMuted) {
-        savedVolume = parseFloat(volumeSlider.value) || 0.45;
-        volumeSlider.value = 0;
-        volValue.textContent = '0%';
-        muteBtn.textContent = 'Unmute';
-        muteBtn.classList.add('muted');
-      } else {
-        volumeSlider.value = savedVolume;
-        bgAudio.volume = savedVolume;
-        volValue.textContent = `${Math.round(savedVolume * 100)}%`;
-        muteBtn.textContent = 'Mute';
-        muteBtn.classList.remove('muted');
-      }
-    });
-
-    // Sliding Volume Control
-    volumeSlider.addEventListener('input', (e) => {
-      const val = parseFloat(e.target.value);
-      volValue.textContent = `${Math.round(val * 100)}%`;
-      bgAudio.volume = val;
-
-      if (val === 0) {
-        isMuted = true;
-        bgAudio.muted = true;
-        muteBtn.textContent = 'Unmute';
-        muteBtn.classList.add('muted');
-      } else {
-        isMuted = false;
-        bgAudio.muted = false;
-        savedVolume = val;
-        muteBtn.textContent = 'Mute';
-        muteBtn.classList.remove('muted');
-      }
-    });
-
-    // =========================================================================
-    // 9. GLOBAL LIVE VIEW COUNTER (Works on static GitHub Pages)
     // =========================================================================
     // 9. GLOBAL LIVE VIEW COUNTER (Multi-provider with automatic fallback)
     // =========================================================================
