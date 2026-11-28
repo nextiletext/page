@@ -221,6 +221,34 @@
       border-color: #fb7185;
     }
 
+    /* Track Progress Scrubber */
+    .progress-bar-wrap {
+      position: relative;
+      width: 90px;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 9999px;
+      cursor: pointer;
+      overflow: hidden;
+      transition: height 0.15s ease;
+    }
+
+    .progress-bar-wrap:hover {
+      height: 7px;
+    }
+
+    .progress-bar-fill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 0%;
+      background: var(--accent-primary);
+      box-shadow: 0 0 8px rgba(var(--accent-rgb-1), 0.7);
+      pointer-events: none;
+      transition: width 0.1s linear;
+    }
+
     input[type="range"].volume-slider {
       -webkit-appearance: none;
       appearance: none;
@@ -998,6 +1026,11 @@
       </span>
     </div>
     <div class="w-px h-4 bg-white/15"></div>
+    <!-- Interactive Track Progress Bar -->
+    <div id="progressBarWrap" class="progress-bar-wrap hidden sm:block" title="Click to scrub track">
+      <div id="progressBarFill" class="progress-bar-fill"></div>
+    </div>
+    <div class="w-px h-4 bg-white/15 hidden sm:block"></div>
     <button id="playStopBtn" class="ctrl-btn">Stop</button>
     <button id="muteBtn" class="ctrl-btn">Mute</button>
     <div class="w-px h-4 bg-white/15 hidden sm:block"></div>
@@ -1513,8 +1546,28 @@
     const muteBtn = document.getElementById('muteBtn');
     const volumeSlider = document.getElementById('volumeSlider');
     const volValue = document.getElementById('volValue');
+    const progressBarWrap = document.getElementById('progressBarWrap');
+    const progressBarFill = document.getElementById('progressBarFill');
 
     bgAudio.volume = savedVolume;
+
+    // Update track progress bar as song plays
+    bgAudio.addEventListener('timeupdate', () => {
+      if (bgAudio.duration) {
+        const percent = (bgAudio.currentTime / bgAudio.duration) * 100;
+        progressBarFill.style.width = `${percent}%`;
+      }
+    });
+
+    // Click to scrub track position
+    progressBarWrap.addEventListener('click', (e) => {
+      if (!bgAudio.duration) return;
+      const rect = progressBarWrap.getBoundingClientRect();
+      const clickX = e.clientX - rect.left;
+      const width = rect.width;
+      const clickRatio = Math.max(0, Math.min(1, clickX / width));
+      bgAudio.currentTime = clickRatio * bgAudio.duration;
+    });
 
     function startAudio() {
       bgAudio.play().then(() => {
